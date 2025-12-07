@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajlaxmi Battery Service Invoice System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #333;
+            --border-color: #000;
+            --bg-gray: #f0f2f5;
+        }
+
+        body {
+            font-family: Calibri, Arial, sans-serif;
+            background-color: var(--bg-gray);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- A4 Paper Styling --- */
+        .a4-container {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            padding: 15mm;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* --- General Form Styling --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid var(--border-color);
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            font-size: 14px;
+        }
+        
+        input[type="text"], input[type="number"], input[type="date"], textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px 0;
+            resize: none;
+        }
+        
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        /* --- Specific Section Styling --- */
+        .header-title { text-align: center; font-weight: bold; font-size: 24px; border-bottom: 2px solid black; padding: 5px;}
+        .header-sub { display: flex; justify-content: space-between; font-size: 12px; border-bottom: 2px solid black;}
+        .bill-type-row { display: flex; justify-content: space-between; border-bottom: 2px solid black; font-weight: bold;}
+        .bill-type-row div { flex: 1; text-align: center; border-right: 1px solid black; padding: 2px;}
+        .bill-type-row div:last-child { border-right: none; }
+
+        .customer-info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+        }
+        .cust-left { border-right: 2px solid black; }
+        .cust-row { display: flex; border-bottom: 1px solid black; }
+        .cust-label { width: 80px; font-weight: bold; padding: 4px; border-right: 1px solid black; }
+        .cust-input { flex: 1; padding: 4px; }
+
+        .col-sr { width: 5%; text-align: center; }
+        .col-desc { width: 45%; }
+        .col-serial { width: 25%; }
+        .col-rate { width: 10%; }
+        .col-amount { width: 15%; text-align: right;}
+
+        .item-row { height: 30px; }
+        
+        .bank-details-section {
+            border-top: 2px solid black;
+            font-size: 12px;
+            padding-top: 5px;
+        }
+        .terms-section {
+            margin-top: 20px;
+            border-top: 2px solid black;
+            padding-top: 10px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            min-height: 80px;
+        }
+
+        /* --- UI Elements --- */
+        .action-buttons-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            color: white;
+        }
+        .btn-save { background-color: #28a745; }
+        .btn-save:hover { background-color: #218838; }
+        .btn-print { background-color: #007bff; }
+        .btn-print:hover { background-color: #0069d9; }
+
+        /* Sidebar Styling */
+        .sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -380px; /* Hidden initially */
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            padding: 80px 20px 20px 20px;
+            overflow-y: auto;
+        }
+        .sidebar.active { right: 0; }
+        
+        .saved-list-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            background: #fff;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .saved-info { margin-bottom: 10px; }
+        .saved-date { font-weight: bold; color: #007bff; font-size: 14px;}
+        .saved-name { font-size: 14px; color: #555; }
+        
+        .sidebar-actions { display: flex; gap: 5px; }
+        .sb-btn {
+            flex: 1;
+            padding: 5px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+        }
+        .sb-btn-open { background-color: #17a2b8; }
+        .sb-btn-print { background-color: #6c757d; }
+        .sb-btn-del { background-color: #dc3545; }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+        }
+        .toast {
+            background-color: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+        .toast-success { background-color: #28a745; }
+
+        /* --- PRINT FIXES FOR 1 PAGE --- */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0; /* Removing browser margins is key */
+            }
+            body {
+                margin: 0;
+                padding: 0;
+                background: white;
+            }
+            .a4-container {
+                width: 100%;
+                height: 100vh; /* Force height to match viewport/page */
+                padding: 10mm; 
+                box-shadow: none;
+                margin: 0;
+                border: none;
+                overflow: hidden; /* Hide anything that spills over */
+            }
+            /* Hide UI elements */
+            .action-buttons-container, .sidebar-toggle, .sidebar, #toast-container {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <h3>Saved Bills History</h3>
+        <div id="savedListContainer">
+            </div>
+    </div>
+
+    <div class="a4-container" id="invoiceForm">
+        <div style="border: 2px solid black; height: 100%;">
+            <div class="header-title">RAJLAXMI BATTERY SERVICE</div>
+            <div class="header-sub">
+                <div style="padding: 2px;">Here Text 8238507254</div>
+                <div style="padding: 2px; flex-grow: 1; text-align: center;">GADHA DIYAROD GANDIVADI JASDAN</div>
+                <div style="padding: 2px;">9638115258</div>
+            </div>
+            
+            <div class="bill-type-row">
+                <div>DEBIT MEMO</div>
+                <div style="flex: 2;">TAX INVOICE</div>
+                <div>ORIGINAL</div>
+            </div>
+
+            <div class="customer-info-grid" style="border-bottom: 2px solid black;">
+                <div class="cust-left">
+                    <div class="cust-row"><div class="cust-label">M/S</div><div class="cust-input"><input type="text" id="custName"></div></div>
+                    <div class="cust-row"><div class="cust-label">VILLAG</div><div class="cust-input"><input type="text" id="custVillage"></div></div>
+                    <div class="cust-row" style="border-bottom: none;"><div class="cust-label">PH/NO</div><div class="cust-input"><input type="text" id="custPhone"></div></div>
+                </div>
+                <div class="cust-right">
+                    <div class="cust-row"><div class="cust-label">DATE</div><div class="cust-input"><input type="date" id="billDate"></div></div>
+                    <div class="cust-row"><div class="cust-label">GERANTI</div><div class="cust-input"><input type="text" value="24 MONTH"></div></div>
+                    <div class="cust-row" style="border-bottom: none;"><div class="cust-label">WARRANTI</div><div class="cust-input"><input type="text" value="24 WARRANTI"></div></div>
+                </div>
+            </div>
+
+            <table style="border: none; border-top: 2px solid black;">
+                <thead>
+                    <tr style="background: #eee; font-weight: bold; text-align: center;">
+                        <td class="col-sr">SR</td>
+                        <td class="col-desc">BATTERY NAME</td>
+                        <td class="col-serial">SERIAL NUMBER</td>
+                        <td class="col-rate">RATE</td>
+                        <td class="col-amount">AMOUNT</td>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" style="text-align: right; font-weight: bold; border-top: 2px solid black;">SUB TOTAL</td>
+                        <td style="border-top: 2px solid black;"><input type="number" id="subTotal" readonly style="text-align: right; font-weight: bold;"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="bank-details-section">
+                <div style="display: flex;">
+                    <div style="width: 100px; font-weight: bold;">BANK</div>
+                    <div>: <input type="text" style="width: 200px;" value="HDFC BANK"></div>
+                </div>
+                 <div style="display: flex;">
+                    <div style="width: 100px; font-weight: bold;">BANK A/C NO</div>
+                    <div>: <input type="text" style="width: 200px;" value="114015824725"></div>
+                </div>
+                 <div style="display: flex;">
+                    <div style="width: 100px; font-weight: bold;">RTGS/IFSC CODE</div>
+                    <div>: <input type="text" style="width: 200px;" value="HDFC000166"></div>
+                </div>
+            </div>
+
+            <div class="terms-section">
+                <div style="width: 60%; font-size: 10px;">
+                    COMPANY NA NIYAM MUJAB GERANTI RESE <br>
+                    OUR RISK RESPONSIBILITY CEASERS AS THE GOO
+                </div>
+                <div style="width: 30%; text-align: center; border-top: 1px solid black; padding-top: 5px;">
+                    AUTHORISED SIGNATURE
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons-container">
+        <button class="btn btn-save" onclick="saveData(false)">
+            <i class="fas fa-save"></i> Save
+        </button>
+        <button class="btn btn-print" onclick="saveAndPrint()">
+            <i class="fas fa-print"></i> Save & Print
+        </button>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            generateTableRows();
+            document.getElementById('billDate').valueAsDate = new Date();
+            updateSidebarContent();
+        });
+
+        const STORAGE_KEY = 'rajlaxmi_invoices';
+        
+        function getInvoiceList() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        }
+
+        function saveInvoiceList(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function generateTableRows() {
+            const tbody = document.getElementById('itemsBody');
+            let html = '';
+            for(let i=1; i<=12; i++) {
+                html += `
+                <tr class="item-row">
+                    <td class="col-sr" style="text-align: center;">${i}</td>
+                    <td><input type="text" class="item-desc"></td>
+                    <td><input type="text" class="item-serial"></td>
+                    <td><input type="number" class="item-rate" oninput="calculateRow(${i})"></td>
+                    <td><input type="number" class="item-amount" readonly></td>
+                </tr>`;
+            }
+            tbody.innerHTML = html;
+        }
+
+        function calculateRow(rowIndex) {
+            const rows = document.querySelectorAll('#itemsBody tr');
+            const row = rows[rowIndex-1]; 
+            const rateInput = row.querySelector('.item-rate');
+            const amountInput = row.querySelector('.item-amount');
+            const rateVal = parseFloat(rateInput.value) || 0;
+            amountInput.value = rateVal.toFixed(2);
+            calculateGrandTotal();
+        }
+
+        function calculateGrandTotal() {
+            let total = 0;
+            document.querySelectorAll('.item-amount').forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+            document.getElementById('subTotal').value = total.toFixed(2);
+        }
+
+        function collectFormData() {
+            const items = [];
+            document.querySelectorAll('#itemsBody tr').forEach(row => {
+                const desc = row.querySelector('.item-desc').value;
+                const serial = row.querySelector('.item-serial').value;
+                const rate = row.querySelector('.item-rate').value;
+                const amount = row.querySelector('.item-amount').value;
+                if(desc || serial || rate || amount) {
+                    items.push({ desc, serial, rate, amount });
+                }
+            });
+
+            return {
+                id: Date.now().toString(),
+                date: document.getElementById('billDate').value,
+                customerName: document.getElementById('custName').value,
+                customerVillage: document.getElementById('custVillage').value,
+                customerPhone: document.getElementById('custPhone').value,
+                items: items,
+                subTotal: document.getElementById('subTotal').value
+            };
+        }
+
+        function saveData(isPrinting) {
+            const data = collectFormData();
+            if(!data.customerName) {
+                showToast("Please enter customer name first.", false);
+                return false;
+            }
+            const list = getInvoiceList();
+            list.unshift(data);
+            saveInvoiceList(list);
+            updateSidebarContent();
+            if(!isPrinting) showToast("Invoice Saved Successfully!", true);
+            return true;
+        }
+
+        function saveAndPrint() {
+            if(saveData(true)) {
+                setTimeout(() => { window.print(); }, 200);
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            updateSidebarContent();
+        }
+
+        function updateSidebarContent() {
+            const container = document.getElementById('savedListContainer');
+            const list = getInvoiceList();
+            container.innerHTML = '';
+
+            if(list.length === 0) {
+                container.innerHTML = '<p style="color:#999; text-align:center;">No saved invoices.</p>';
+                return;
+            }
+
+            list.forEach((invoice) => {
+                const div = document.createElement('div');
+                div.className = 'saved-list-item';
+                const dateStr = new Date(invoice.date).toLocaleDateString();
+
+                div.innerHTML = `
+                    <div class="saved-info">
+                        <div class="saved-date"><i class="far fa-calendar-alt"></i> ${dateStr}</div>
+                        <div class="saved-name">${invoice.customerName || 'Unknown Customer'}</div>
+                        <div style="font-size: 12px; color: #777;">Total: ${invoice.subTotal}</div>
+                    </div>
+                    <div class="sidebar-actions">
+                        <button class="sb-btn sb-btn-print" onclick="printSavedInvoice('${invoice.id}')"><i class="fas fa-print"></i> Print</button>
+                        <button class="sb-btn sb-btn-del" onclick="deleteInvoice('${invoice.id}')"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function loadInvoice(id) {
+            document.getElementById('sidebar').classList.remove('active');
+
+            const list = getInvoiceList();
+            const data = list.find(item => item.id == id);
+            
+            if(data) {
+                document.getElementById('billDate').value = data.date;
+                document.getElementById('custName').value = data.customerName;
+                document.getElementById('custVillage').value = data.customerVillage;
+                document.getElementById('custPhone').value = data.customerPhone;
+
+                document.querySelectorAll('#itemsBody input').forEach(i => i.value = '');
+
+                const rows = document.querySelectorAll('#itemsBody tr');
+                data.items.forEach((item, index) => {
+                    if(rows[index]) {
+                        rows[index].querySelector('.item-desc').value = item.desc;
+                        rows[index].querySelector('.item-serial').value = item.serial;
+                        rows[index].querySelector('.item-rate').value = item.rate;
+                        rows[index].querySelector('.item-amount').value = item.amount;
+                    }
+                });
+                
+                calculateGrandTotal();
+                showToast("Invoice Loaded", true);
+            }
+        }
+
+        function printSavedInvoice(id) {
+            loadInvoice(id);
+            setTimeout(() => { window.print(); }, 300);
+        }
+
+        function deleteInvoice(id) {
+            if(confirm("Are you sure you want to delete this bill?")) {
+                let list = getInvoiceList();
+                list = list.filter(item => item.id != id);
+                saveInvoiceList(list);
+                updateSidebarContent();
+                showToast("Invoice Deleted", false);
+            }
+        }
+
+        function showToast(message, isSuccess) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${isSuccess ? 'toast-success' : ''}`;
+            toast.innerHTML = isSuccess ? `<i class="fas fa-check-circle"></i> ${message}` : message;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajlaxmi Battery Service Invoice System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <h3>Saved Bills History</h3>
+        <div id="savedListContainer">
+            </div>
+    </div>
+
+    <div class="a4-container" id="invoiceForm">
+        <div style="border: 2px solid black; height: 100%;">
+            <div class="header-title">RAJLAXMI BATTERY SERVICE</div>
+            <div class="header-sub">
+                <div style="padding: 2px;">Here Text 8238507254</div>
+                <div style="padding: 2px; flex-grow: 1; text-align: center;">GADHA DIYAROD GANDIVADI JASDAN</div>
+                <div style="padding: 2px;">9638115258</div>
+            </div>
+            
+            <div class="bill-type-row">
+                <div>DEBIT MEMO</div>
+                <div style="flex: 2;">TAX INVOICE</div>
+                <div>ORIGINAL</div>
+            </div>
+
+            <div class="customer-info-grid" style="border-bottom: 2px solid black;">
+                <div class="cust-left">
+                    <div class="cust-row"><div class="cust-label">M/S</div><div class="cust-input"><input type="text" id="custName"></div></div>
+                    <div class="cust-row"><div class="cust-label">VILLAG</div><div class="cust-input"><input type="text" id="custVillage"></div></div>
+                    <div class="cust-row" style="border-bottom: none;"><div class="cust-label">PH/NO</div><div class="cust-input"><input type="text" id="custPhone"></div></div>
+                </div>
+                <div class="cust-right">
+                    <div class="cust-row"><div class="cust-label">DATE</div><div class="cust-input"><input type="date" id="billDate"></div></div>
+                    <div class="cust-row"><div class="cust-label">GERANTI</div><div class="cust-input"><input type="text" value="24 MONTH"></div></div>
+                    <div class="cust-row" style="border-bottom: none;"><div class="cust-label">WARRANTI</div><div class="cust-input"><input type="text" value="24 WARRANTI"></div></div>
+                </div>
+            </div>
+
+            <table style="border: none; border-top: 2px solid black;">
+                <thead>
+                    <tr style="background: #eee; font-weight: bold; text-align: center;">
+                        <td class="col-sr">SR</td>
+                        <td class="col-desc">BATTERY NAME</td>
+                        <td class="col-serial">SERIAL NUMBER</td>
+                        <td class="col-rate">RATE</td>
+                        <td class="col-amount">AMOUNT</td>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" style="text-align: right; font-weight: bold; border-top: 2px solid black;">SUB TOTAL</td>
+                        <td style="border-top: 2px solid black;"><input type="number" id="subTotal" readonly style="text-align: right; font-weight: bold;"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="bank-details-section">
+                <div style="display: flex;">
+                    <div style="width: 100px; font-weight: bold;">BANK</div>
+                    <div>: <input type="text" style="width: 200px;" value="HDFC BANK"></div>
+                </div>
+                 <div style="display: flex;">
+                    <div style="width: 100px; font-weight: bold;">BANK A/C NO</div>
+                    <div>: <input type="text" style="width: 200px;" value="114015824725"></div>
+                </div>
+                 <div style="display: flex;">
+                    <div style="width: 100px; font-weight: bold;">RTGS/IFSC CODE</div>
+                    <div>: <input type="text" style="width: 200px;" value="HDFC000166"></div>
+                </div>
+            </div>
+
+            <div class="terms-section">
+                <div style="width: 60%; font-size: 10px;">
+                    COMPANY NA NIYAM MUJAB GERANTI RESE <br>
+                    OUR RISK RESPONSIBILITY CEASERS AS THE GOO
+                </div>
+                <div style="width: 30%; text-align: center; border-top: 1px solid black; padding-top: 5px;">
+                    AUTHORISED SIGNATURE
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons-container">
+        <button class="btn btn-save" onclick="saveData(false)">
+            <i class="fas fa-save"></i> Save
+        </button>
+        <button class="btn btn-print" onclick="saveAndPrint()">
+            <i class="fas fa-print"></i> Save & Print
+        </button>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
